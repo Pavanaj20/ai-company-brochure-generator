@@ -1,103 +1,256 @@
 # AI-Powered Company Brochure Generator
 
-An AI-powered application that automatically analyzes company websites and generates informative, engaging brochures using Anthropic's Claude models.
+An LLM-powered application that transforms company websites into structured, engaging brochures using web scraping, intelligent page selection, and multi-model orchestration with Anthropic Claude.
 
-## Overview
+The application extracts relevant information from a company's website, identifies useful pages, and generates a professional or humorous company brochure in Markdown.
 
-The application accepts a company name and website URL, extracts relevant website content, identifies useful pages, and generates a structured company brochure.
+---
 
-It uses a multi-model workflow to balance generation quality and API efficiency.
+## Project Overview
 
-## Architecture
+The **AI Company Brochure Generator** automates the process of researching a company's online presence and creating a concise, informative brochure.
 
-1. **Website Scraping:** Extracts website content and discovers relevant links using Requests and BeautifulSoup.
-2. **Intelligent Page Selection:** Claude Haiku identifies relevant pages such as About, Products, Customers, and Careers.
-3. **Content Extraction:** Scrapes selected pages while applying individual text budgets.
-4. **Brochure Generation:** Claude Sonnet generates a structured brochure using the collected information.
-5. **Live Streaming:** Streams the generated brochure directly in the notebook.
-6. **Performance Tracking:** Records token usage, execution time, pages accessed, and errors.
+Instead of manually navigating multiple website pages and collecting company information, users simply provide a website URL. The application handles website extraction, page selection, content processing, and brochure generation.
 
-## Features
+The project uses two Claude models for different responsibilities:
 
-- Automated company website analysis.
-- Intelligent webpage selection using an LLM.
-- Multi-model orchestration using Claude Haiku and Sonnet.
-- Professional and humorous writing tones.
-- Real-time Markdown streaming.
-- robots.txt compliance and request timeouts.
-- Error handling and keyword-based fallback.
-- Input/output token tracking.
-- Benchmark evaluation across multiple real-world websites.
+- **Claude Haiku:** Identifies and selects relevant website pages.
+- **Claude Sonnet:** Generates the final company brochure using the extracted information.
+
+## Key Features
+
+- **Automated Web Scraping:** Extracts website content using Python, Requests, and BeautifulSoup.
+- **Intelligent Page Selection:** Uses Claude Haiku to identify relevant pages from website links.
+- **Multi-Model LLM Orchestration:** Separates page selection and content generation into specialized LLM tasks.
+- **Multiple Writing Styles:** Generates brochures in professional or humorous tones.
+- **Prompt Engineering:** Uses structured prompts and treats scraped website content as untrusted input to reduce the risk of unsupported claims.
+- **Robust Scraping:** Includes robots.txt checks, request timeouts, content cleaning, and character budgets.
+- **Fallback Mechanism:** Uses keyword-based page selection when model-response JSON parsing fails.
+- **Live Output Streaming:** Displays generated brochure content in real time within Jupyter Notebook.
+- **Performance Tracking:** Tracks token usage, execution time, pages processed, and failed pages.
+- **Benchmark Evaluation:** Tests the workflow across multiple websites.
+
+---
+
+## System Architecture
+
+The application follows a sequential multi-model LLM orchestration pipeline.
+
+```mermaid
+flowchart TD
+    A["User Input: Company Website URL"]
+
+    subgraph S1["1. Website Scraping Layer"]
+        B["Requests: Fetch Website"]
+        C["robots.txt Check"]
+        D["BeautifulSoup: Parse HTML"]
+        E["Clean and Extract Website Content"]
+        B --> C --> D --> E
+    end
+
+    subgraph S2["2. Intelligent Page Selection"]
+        F["Extract Website Links"]
+        G["Claude Haiku: Select Relevant Pages"]
+        H{"JSON Parsing Successful?"}
+        I["Keyword-Based Fallback"]
+        J["Selected Website Pages"]
+        F --> G --> H
+        H -->|Yes| J
+        H -->|No| I --> J
+    end
+
+    subgraph S3["3. Content Processing"]
+        K["Fetch Selected Pages"]
+        L["Extract and Aggregate Content"]
+        M["Apply Character Budget"]
+        K --> L --> M
+    end
+
+    subgraph S4["4. Brochure Generation"]
+        N["Prompt Engineering"]
+        O["Claude Sonnet: Generate Brochure"]
+        P["Stream Markdown Output"]
+        N --> O --> P
+    end
+
+    Q["Final Company Brochure"]
+    R["Evaluation: Tokens, Execution Time, Pages Used and Failures"]
+
+    A --> B
+    E --> F
+    J --> K
+    M --> N
+    P --> Q
+    O --> R
+```
+
+### Architecture Explanation
+
+| Component | Responsibility |
+|---|---|
+| User Input | Accepts the company website URL. |
+| Website Scraping | Retrieves and extracts website content. |
+| Page Selection | Uses Claude Haiku to identify relevant pages. |
+| Fallback Mechanism | Provides keyword-based selection if JSON parsing fails. |
+| Content Processing | Extracts and aggregates information from selected pages. |
+| Brochure Generation | Uses Claude Sonnet to generate the final brochure. |
+| Output | Streams the generated Markdown brochure. |
+| Evaluation | Records execution time, token usage, and page-processing statistics. |
+
+---
+
+## Project Screenshots
+
+### 1. Generated Company Brochure
+
+The final output generated by the application.
+
+<!-- Replace the placeholder below with your actual screenshot. -->
+![Generated Company Brochure](screenshots/brochure-output.png)
+
+### 2. Website Scraping and Content Extraction
+
+Demonstration of website retrieval, HTML parsing, content cleaning, and text extraction using Requests and BeautifulSoup.
+
+<!-- Replace the placeholder below with your actual screenshot. -->
+![Website Scraping](screenshots/website-scraping.png)
+
+### 3. Intelligent Page Selection
+
+Demonstration of Claude Haiku identifying relevant website pages for brochure generation.
+
+<!-- Replace the placeholder below with your actual screenshot. -->
+![Intelligent Page Selection](screenshots/page-selection.png)
+
+### 4. Benchmark and Evaluation Results
+
+Performance evaluation across eight different websites, including page usage, execution time, and token consumption.
+
+<!-- Replace the placeholder below with your actual screenshot. -->
+![Benchmark Results](screenshots/benchmark-results.png)
+
+---
 
 ## Technology Stack
 
-- Python
-- Anthropic Claude API
-- Requests
-- BeautifulSoup
-- Pandas
-- Jupyter Notebook
-- Python-dotenv
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| LLM Provider | Anthropic |
+| AI Models | Claude Haiku and Claude Sonnet |
+| Web Scraping | Requests, BeautifulSoup |
+| Data Processing | Pandas |
+| Environment Management | python-dotenv |
+| Development Environment | Jupyter Notebook |
+| Output Rendering | IPython Markdown Display |
 
-## Project Structure
+---
 
-```text
-ai-company-brochure-generator/
-├── brochure.ipynb
-├── brochures/
-├── benchmark.csv
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── README.md
-```
+## How the Application Works
 
-## Setup and Installation
+**Step 1 — Website URL Input**
 
-### 1. Clone the repository
+The user provides a company website URL.
+
+**Step 2 — Website Scraping**
+
+The application retrieves the website HTML, checks robots.txt, parses the content, removes irrelevant HTML elements, and extracts useful text and links.
+
+**Step 3 — Intelligent Page Selection**
+
+Claude Haiku analyzes the available website links and selects pages that contain relevant company information.
+
+A keyword-based fallback mechanism is available if the model response cannot be parsed as JSON.
+
+**Step 4 — Content Extraction and Processing**
+
+The application retrieves the selected pages, extracts their content, and aggregates the information while applying a character budget.
+
+**Step 5 — Brochure Generation**
+
+The extracted information is passed to Claude Sonnet along with structured prompts.
+
+The model generates a company brochure in the selected writing style.
+
+**Step 6 — Output and Evaluation**
+
+The generated Markdown is streamed in the Jupyter Notebook.
+
+The application also records performance metrics such as token usage, execution time, pages used, and failed pages.
+
+---
+
+## Benchmark Evaluation
+
+The application was tested across eight different websites to evaluate its scraping and brochure-generation workflow.
+
+### Initial Benchmark Results
+
+| Metric | Result |
+|---|---:|
+| Websites Tested | 8 |
+| Successful Websites | 6 |
+| Success Rate | 75% |
+| Average Execution Time | 20.7 seconds |
+| Average Input Tokens | 6,303 |
+| Average Output Tokens | 1,798 |
+
+**Success criterion:** A website was considered successful when at least two pages were successfully used in the workflow.
+
+### Observations
+
+- Six out of eight websites met the defined success criterion.
+- One website was blocked by its robots.txt restrictions.
+- One website yielded only one page, likely due to dynamically rendered content.
+- The benchmark also demonstrated the importance of fallback handling when processing different website structures.
+
+*Note: These figures represent an initial benchmark run, not repeated statistical testing. Results may vary depending on website availability, content structure, and model response times.*
+
+---
+
+## Installation and Setup
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/ai-company-brochure-generator.git
+
 cd ai-company-brochure-generator
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate it:
+Activate it on Windows:
 
-Windows:
 ```bash
 venv\Scripts\activate
 ```
 
-Linux/macOS:
-```bash
-source venv/bin/activate
-```
-
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure API credentials
+### 4. Configure Environment Variables
 
-Create a `.env` file using `.env.example` as a template.
-
-Add your Anthropic API key:
+Create a `.env` file in the project root directory.
 
 ```env
-ANTHROPIC_API_KEY=your_api_key_here
+ANTHROPIC_API_KEY=your_anthropic_api_key
+LINK_MODEL=your_haiku_model_id
+BROCHURE_MODEL=your_sonnet_model_id
 ```
 
-Never commit your actual API key.
+Use valid Anthropic model identifiers for your account.
 
-### 5. Run the application
+**Important:** Never upload your `.env` file or expose your API key in your repository.
+
+### 5. Run the Application
 
 Launch Jupyter Notebook:
 
@@ -105,29 +258,78 @@ Launch Jupyter Notebook:
 jupyter notebook
 ```
 
-Open `brochure.ipynb` and execute the cells.
+Open `brochure.ipynb`, execute the notebook cells, and provide the target company website URL when prompted.
 
-## Evaluation
+---
 
-The initial benchmark evaluated the application across eight company websites.
+## Project Structure
 
-- Full brochures generated: 6/8 (75%)
-- Average generation time: 20.7 seconds
-- Average input tokens: 6,303
-- Average output tokens: 1,798
+```text
+ai-company-brochure-generator/
+│
+├── screenshots/
+│   ├── brochure-output.png
+│   ├── website-scraping.png
+│   ├── page-selection.png
+│   └── benchmark-results.png
+│
+├── brochure.ipynb
+├── benchmark.csv
+├── requirements.txt
+├── README.md
+├── .env.example
+└── .gitignore
+```
 
-A successful brochure required at least two successfully scraped pages.
+---
 
-These figures represent the initial benchmark run, not repeated statistical testing.
+## Challenges and Limitations
+
+Some of the challenges encountered during development include:
+
+- Websites with JavaScript-rendered content may not expose all their information through basic HTML scraping.
+- Some websites restrict automated access through robots.txt.
+- Website structures and navigation patterns vary considerably.
+- LLM responses may require robust parsing and fallback handling.
+- Token consumption and execution time vary depending on the amount of extracted content.
+
+---
 
 ## Future Enhancements
 
-- JavaScript-rendered website support using Playwright.
-- PDF brochure generation.
-- Interactive web interface using Streamlit.
-- Improved factual verification and content evaluation.
-- Further optimization of token consumption and execution time.
+Potential improvements to the application include:
+
+- **JavaScript-Rendered Website Support:** Integrate Playwright to handle dynamically rendered websites.
+- **Interactive Web Interface:** Build a Streamlit frontend for a more user-friendly experience.
+- **Improved Factual Verification:** Add source attribution and verification of generated company information.
+- **Enhanced Evaluation:** Introduce quality metrics for factual accuracy, relevance, and completeness.
+- **Export Functionality:** Generate downloadable PDF and HTML brochures.
+- **Cost Optimization:** Improve token efficiency through better content filtering and model selection.
+
+---
+
+## Key Learning Outcomes
+
+Through this project, I explored and implemented:
+
+- Practical LLM application development using the Anthropic API.
+- Multi-model orchestration using specialized language models.
+- Web scraping and automated content extraction.
+- Prompt engineering and structured LLM responses.
+- Error handling and fallback mechanisms.
+- Token usage tracking and performance evaluation.
+- Benchmarking an LLM-powered application across different websites.
+
+---
 
 ## Author
 
-Developed as a hands-on project exploring LLM integration, web scraping, prompt engineering, and multi-model orchestration.
+**YOUR NAME**
+
+Software Engineer | AI & Machine Learning Enthusiast
+
+[LinkedIn](www.linkedin.com/in/pavanaj-inamdar-524564321) · [GitHub](https://github.com/Pavanaj20)
+
+---
+
+*Built with Python and Anthropic Claude.*
