@@ -1,0 +1,7 @@
+anthropic
+beautifulsoup4
+requests
+pandas
+python-dotenv
+ipython
+jupyter
