@@ -127,7 +127,7 @@ Demonstration of Claude Haiku identifying relevant website pages for brochure ge
 Performance evaluation across eight different websites, including page usage, execution time, and token consumption.
 
 <!-- Replace the placeholder below with your actual screenshot. -->
-![Benchmark Results](screenshots/benchmark-results.png)
+![Benchmark Results](https://github.com/Pavanaj20/ai-company-brochure-generator/blob/main/benchmark_results.png)
 
 ---
 
